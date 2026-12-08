@@ -1,3 +1,4 @@
+
 package com.fitness.userservice.service;
 
 import com.fitness.userservice.dto.RegisterRequest;
@@ -15,7 +16,7 @@ public class UserService {
 
     public UserResponse register(RegisterRequest request) {
 
-        if(repository.existsByEmail(request.getEmail())){
+        if (repository.existsByEmail(request.getEmail())) {
             throw new RuntimeException("Email already exists");
         }
 
@@ -26,32 +27,31 @@ public class UserService {
         user.setLastName(request.getLastName());
 
         User savedUser = repository.save(user);
+
         UserResponse userResponse = new UserResponse();
         userResponse.setId(savedUser.getId());
-        userResponse.setPassword(savedUser.getPassword());
         userResponse.setEmail(savedUser.getEmail());
         userResponse.setFirstName(savedUser.getFirstName());
         userResponse.setLastName(savedUser.getLastName());
         userResponse.setCreatedAt(savedUser.getCreatedAt());
-        userResponse.setCreatedAt(savedUser.getCreatedAt());
+        userResponse.setUpdatedAt(savedUser.getUpdatedAt());
 
         return userResponse;
-
-
     }
 
     public UserResponse getUserProfile(String userId) {
+
         User user = repository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         UserResponse userResponse = new UserResponse();
         userResponse.setId(user.getId());
+        userResponse.setEmail(user.getEmail());
         userResponse.setFirstName(user.getFirstName());
         userResponse.setLastName(user.getLastName());
         userResponse.setCreatedAt(user.getCreatedAt());
-        userResponse.setCreatedAt(user.getCreatedAt());
+        userResponse.setUpdatedAt(user.getUpdatedAt());
 
         return userResponse;
-
     }
 }
