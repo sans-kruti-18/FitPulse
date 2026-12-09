@@ -7,5 +7,12 @@ spring:
     password: ${DB_PASSWORD}
   jpa:
     hibernate:
-      ddl-auto: update
+      # Schema changes go through Flyway migrations in db/migration;
+      # Hibernate only checks that the entities match the tables.
+      ddl-auto: validate
     database-platform: org.hibernate.dialect.PostgreSQLDialect
+  flyway:
+    # Databases created earlier by ddl-auto=update already have the users table:
+    # baseline them at V1 instead of failing on a non-empty schema.
+    baseline-on-migrate: true
+    baseline-version: 1

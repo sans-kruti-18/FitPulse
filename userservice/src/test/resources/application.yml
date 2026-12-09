@@ -1,11 +1,12 @@
 # Test configuration: in-memory H2 in PostgreSQL mode, so tests run without a database server.
+# Flyway runs the real migrations and Hibernate validates against them, as in production.
 spring:
   application:
     name: userservice
   datasource:
-    url: jdbc:h2:mem:userservice;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    url: jdbc:h2:mem:userservice;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
     username: sa
     password:
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: validate
