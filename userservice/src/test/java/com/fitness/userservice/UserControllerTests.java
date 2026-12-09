@@ -67,6 +67,28 @@ class UserControllerTests {
     }
 
     @Test
+    void emailIsStoredLowercase() throws Exception {
+        mockMvc.perform(post("/api/users/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(REGISTER_BODY.replace("jane@example.com", "Jane@Example.COM")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("jane@example.com"));
+    }
+
+    @Test
+    void registerWithSameEmailInDifferentCaseReturnsConflict() throws Exception {
+        mockMvc.perform(post("/api/users/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(REGISTER_BODY))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/users/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(REGISTER_BODY.replace("jane@example.com", "JANE@example.com")))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
     void getUnknownUserReturnsNotFound() throws Exception {
         mockMvc.perform(get("/api/users/does-not-exist"))
                 .andExpect(status().isNotFound());
