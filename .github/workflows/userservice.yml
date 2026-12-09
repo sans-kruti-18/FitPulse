@@ -1,0 +1,25 @@
+name: userservice
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "userservice/**"
+      - ".github/workflows/userservice.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: userservice
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      # Unit tests (H2) and end-to-end tests (Testcontainers PostgreSQL; Docker is preinstalled on the runner)
+      - run: ./mvnw -B verify
