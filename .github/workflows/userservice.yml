@@ -8,6 +8,9 @@ on:
       - "userservice/**"
       - ".github/workflows/userservice.yml"
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,5 +24,11 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
-      # Unit tests (H2) and end-to-end tests (Testcontainers PostgreSQL; Docker is preinstalled on the runner)
-      - run: ./mvnw -B verify
+      # Pull requests run the fast unit tests only; comment /e2e on a PR to run the
+      # end-to-end tests (see userservice-e2e.yml). Pushes to main run everything.
+      - name: Unit tests
+        if: github.event_name == 'pull_request'
+        run: ./mvnw -B test
+      - name: Unit and end-to-end tests
+        if: github.event_name != 'pull_request'
+        run: ./mvnw -B verify
