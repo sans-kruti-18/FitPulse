@@ -7,6 +7,8 @@ if it needs more context; the workflow never rewrites existing entries.
 
 ## 2026-12-10
 
+- **CI:** Run the build check on every PR (prep for required checks) ([#16](https://github.com/sans-kruti-18/FitPulse/pull/16)) by @rachitsgh
+  - Touches `.github/` (1 file)
 - **Docs:** Add an auto-updating CHANGELOG.md ([#17](https://github.com/sans-kruti-18/FitPulse/pull/17)) by @rachitsgh
   - Closes #2: User passwords are stored in plain text
   - Closes #3: Database password is committed in a public repo
