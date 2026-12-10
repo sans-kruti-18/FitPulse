@@ -1,5 +1,8 @@
 package com.fitness.userservice.e2e;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,10 +17,6 @@ import org.springframework.web.client.RestClient;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
-
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * End-to-end tests: the full application on a random port, called over real HTTP,
@@ -46,7 +45,7 @@ class UserApiE2EIT {
         client = RestClient.builder()
                 .baseUrl("http://localhost:" + port)
                 // Return every response as-is so tests can assert on 4xx statuses.
-                .defaultStatusHandler(HttpStatusCode::isError, (request, response) -> { })
+                .defaultStatusHandler(HttpStatusCode::isError, (request, response) -> {})
                 .build();
     }
 
@@ -57,20 +56,18 @@ class UserApiE2EIT {
         assertThat(registered.getStatusCode().value()).isEqualTo(200);
         @SuppressWarnings("unchecked")
         Map<String, Object> body = registered.getBody();
-        assertThat(body).containsEntry("email", "jane@example.com")
+        assertThat(body)
+                .containsEntry("email", "jane@example.com")
                 .containsEntry("firstName", "Jane")
                 .doesNotContainKey("password");
         assertThat(body.get("id")).isNotNull();
         assertThat(body.get("createdAt")).isNotNull();
 
-        ResponseEntity<Map> profile = client.get()
-                .uri("/api/users/{id}", body.get("id"))
-                .retrieve()
-                .toEntity(Map.class);
+        ResponseEntity<Map> profile =
+                client.get().uri("/api/users/{id}", body.get("id")).retrieve().toEntity(Map.class);
 
         assertThat(profile.getStatusCode().value()).isEqualTo(200);
-        assertThat(profile.getBody()).containsEntry("id", body.get("id"))
-                .containsEntry("email", "jane@example.com");
+        assertThat(profile.getBody()).containsEntry("id", body.get("id")).containsEntry("email", "jane@example.com");
     }
 
     @Test
@@ -84,28 +81,32 @@ class UserApiE2EIT {
 
     @Test
     void duplicateEmailInAnyCaseIsRejectedWithConflict() {
-        assertThat(register("jane@example.com", "secret123").getStatusCode().value()).isEqualTo(200);
+        assertThat(register("jane@example.com", "secret123").getStatusCode().value())
+                .isEqualTo(200);
 
-        assertThat(register("jane@example.com", "other456").getStatusCode().value()).isEqualTo(409);
-        assertThat(register("JANE@EXAMPLE.COM", "other456").getStatusCode().value()).isEqualTo(409);
-        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM users", Integer.class)).isEqualTo(1);
+        assertThat(register("jane@example.com", "other456").getStatusCode().value())
+                .isEqualTo(409);
+        assertThat(register("JANE@EXAMPLE.COM", "other456").getStatusCode().value())
+                .isEqualTo(409);
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM users", Integer.class))
+                .isEqualTo(1);
     }
 
     @Test
     void unknownUserReturnsNotFound() {
-        ResponseEntity<Map> response = client.get()
-                .uri("/api/users/{id}", "does-not-exist")
-                .retrieve()
-                .toEntity(Map.class);
+        ResponseEntity<Map> response =
+                client.get().uri("/api/users/{id}", "does-not-exist").retrieve().toEntity(Map.class);
 
         assertThat(response.getStatusCode().value()).isEqualTo(404);
     }
 
     @Test
     void invalidRegistrationIsRejectedWithBadRequest() {
-        assertThat(register("not-an-email", "secret123").getStatusCode().value()).isEqualTo(400);
+        assertThat(register("not-an-email", "secret123").getStatusCode().value())
+                .isEqualTo(400);
         assertThat(register("jane@example.com", "123").getStatusCode().value()).isEqualTo(400);
-        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM users", Integer.class)).isZero();
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM users", Integer.class))
+                .isZero();
     }
 
     private ResponseEntity<Map> register(String email, String password) {

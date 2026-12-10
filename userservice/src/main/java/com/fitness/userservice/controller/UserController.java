@@ -29,7 +29,10 @@ public class UserController {
     @ApiResponse(
             responseCode = "404",
             description = "No user with this id",
-            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            content =
+                    @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class)))
     public ResponseEntity<UserResponse> getUserProfile(
             @Parameter(description = "The user's id (UUID)") @PathVariable String userId) {
         return ResponseEntity.ok(userService.getUserProfile(userId));
@@ -38,16 +41,23 @@ public class UserController {
     @PostMapping("/register")
     @Operation(
             summary = "Register a new user",
-            description = "The email is stored lowercased and the password as a BCrypt hash. The password is never returned.")
+            description =
+                    "The email is stored lowercased and the password as a BCrypt hash. The password is never returned.")
     @ApiResponse(responseCode = "200", description = "The new user")
     @ApiResponse(
             responseCode = "400",
             description = "Invalid email, or password shorter than 6 characters",
-            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            content =
+                    @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(
             responseCode = "409",
             description = "A user with this email already exists (in any letter case)",
-            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            content =
+                    @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class)))
     public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest request) {
         return ResponseEntity.ok(userService.register(request));
     }
