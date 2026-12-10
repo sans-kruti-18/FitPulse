@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write # coverage comment
 
 jobs:
   build:
@@ -23,11 +24,37 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
+      - name: Check formatting (fix with ./mvnw spotless:apply)
+        run: ./mvnw -B spotless:check
       # Pull requests run the fast unit tests only; comment /e2e on a PR to run the
       # end-to-end tests (see userservice-e2e.yml). Pushes to main run everything.
+      # Both fail if line coverage drops below the minimum set in pom.xml.
       - name: Unit tests
         if: github.event_name == 'pull_request'
         run: ./mvnw -B test
       - name: Unit and end-to-end tests
         if: github.event_name != 'pull_request'
         run: ./mvnw -B verify
+      - name: Upload coverage report
+        if: always() && hashFiles('userservice/target/site/jacoco/index.html') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: userservice/target/site/jacoco/
+      - name: Coverage summary and PR comment
+        if: always() && hashFiles('userservice/target/site/jacoco/jacoco.csv') != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { run } = require('./.github/scripts/coverage.js');
+            await run({ github, context, core, csvPath: 'userservice/target/site/jacoco/jacoco.csv', minimum: 80 });
+
+  scripts:
+    name: workflow scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test .github/scripts/*.test.js

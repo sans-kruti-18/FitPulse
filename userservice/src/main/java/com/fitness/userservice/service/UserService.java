@@ -6,12 +6,11 @@ import com.fitness.userservice.exception.EmailAlreadyExistsException;
 import com.fitness.userservice.exception.UserNotFoundException;
 import com.fitness.userservice.model.User;
 import com.fitness.userservice.repository.UserRepository;
+import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -46,8 +45,7 @@ public class UserService {
     }
 
     public UserResponse getUserProfile(String userId) {
-        User user = repository.findById(userId)
-                .orElseThrow(() -> new UserNotFoundException(userId));
+        User user = repository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
 
         return toResponse(user);
     }

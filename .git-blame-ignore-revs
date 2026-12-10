@@ -1,0 +1,5 @@
+# Commits that only reformat code. GitHub's blame view skips them; locally run:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Format Java code with Spotless (palantir-java-format)
+81990ee52e95cc1ff89670d2a8fdabf4439da2e0

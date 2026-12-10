@@ -1,0 +1,18 @@
+# gitleaks configuration: the built-in rules plus rules for this project.
+# Run locally: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest git /repo --config /repo/.gitleaks.toml
+
+title = "FitPulse gitleaks config"
+
+[extend]
+useDefault = true
+
+# The built-in rules look for known key formats (AWS keys, GitHub tokens, ...).
+# They don't flag a plain "password: something" in Spring config, which is how
+# the database password leaked in PR #1, so this rule catches that.
+[[rules]]
+id = "spring-config-password"
+description = "Hard-coded password or secret in a Spring/YAML/properties/.env file"
+regex = '''(?im)^[ \t]*(?:[\w.-]*\.)?(?:password|passwd|pwd|secret|client-secret)[ \t]*[:=][ \t]*["']?([^\s"'$#{}][^\s"']{3,})["']?[ \t]*$'''
+path = '''(?i)\.(ya?ml|properties|env)$'''
+secretGroup = 1
+keywords = ["password", "passwd", "pwd", "secret"]

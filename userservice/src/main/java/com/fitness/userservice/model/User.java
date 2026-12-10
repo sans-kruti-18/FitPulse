@@ -1,11 +1,10 @@
 package com.fitness.userservice.model;
 
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 import lombok.Data;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "users")
@@ -20,11 +19,12 @@ public class User {
 
     @Column(nullable = false)
     private String password;
+
     private String firstName;
     private String lastName;
 
     @Enumerated(EnumType.STRING)
-    private UserRole role=UserRole.USER;
+    private UserRole role = UserRole.USER;
 
     @CreationTimestamp
     private LocalDateTime createdAt;
