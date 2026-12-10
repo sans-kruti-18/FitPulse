@@ -7,6 +7,8 @@ if it needs more context; the workflow never rewrites existing entries.
 
 ## 2026-12-10
 
+- **Changed:** Add CodeQL, secret scanning, API docs, coverage gate and formatting check ([#18](https://github.com/sans-kruti-18/FitPulse/pull/18)) by @rachitsgh
+  - Touches `.git-blame-ignore-revs`, `.github/`, `.gitleaks.toml`, `.gitleaksignore`, `userservice/` (23 files)
 - **CI:** Run the build check on every PR (prep for required checks) ([#16](https://github.com/sans-kruti-18/FitPulse/pull/16)) by @rachitsgh
   - Touches `.github/` (1 file)
 - **Docs:** Add an auto-updating CHANGELOG.md ([#17](https://github.com/sans-kruti-18/FitPulse/pull/17)) by @rachitsgh
