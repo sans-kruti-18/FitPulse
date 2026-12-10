@@ -105,6 +105,21 @@ class UserControllerTests {
     }
 
     @Test
+    void getExistingUserReturnsProfile() throws Exception {
+        mockMvc.perform(post("/api/users/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(REGISTER_BODY))
+                .andExpect(status().isOk());
+        String id = repository.findAll().getFirst().getId();
+
+        mockMvc.perform(get("/api/users/{id}", id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(id))
+                .andExpect(jsonPath("$.email").value("jane@example.com"))
+                .andExpect(jsonPath("$.password").doesNotExist());
+    }
+
+    @Test
     void getUnknownUserReturnsNotFound() throws Exception {
         mockMvc.perform(get("/api/users/does-not-exist")).andExpect(status().isNotFound());
     }
