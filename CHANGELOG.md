@@ -4,6 +4,14 @@ All notable changes to FitPulse, newest first. An entry is added automatically w
 request is merged into `main` (see `.github/workflows/changelog.yml`). Edit an entry by hand
 if it needs more context; the workflow never rewrites existing entries.
 
+
+## 2026-12-10
+
+- **Docs:** Add an auto-updating CHANGELOG.md ([#17](https://github.com/sans-kruti-18/FitPulse/pull/17)) by @rachitsgh
+  - Closes #2: User passwords are stored in plain text
+  - Closes #3: Database password is committed in a public repo
+  - Touches `.github/`, `CHANGELOG.md` (4 files)
+
 ## 2026-12-09
 
 - **CI:** Bring e2e tests and /e2e workflow to main (follow-up to #14) ([#15](https://github.com/sans-kruti-18/FitPulse/pull/15)) by @rachitsgh
