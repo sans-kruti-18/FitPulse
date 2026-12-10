@@ -89,6 +89,20 @@ class UserControllerTests {
     }
 
     @Test
+    void openApiSpecDocumentsTheUserEndpoints() throws Exception {
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.info.title").value("FitPulse User Service API"))
+                .andExpect(jsonPath("$.paths['/api/users/register'].post.responses['409']").exists())
+                .andExpect(jsonPath("$.paths['/api/users/{userId}'].get.responses['404']").exists());
+    }
+
+    @Test
+    void swaggerUiIsServed() throws Exception {
+        mockMvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
+    }
+
+    @Test
     void getUnknownUserReturnsNotFound() throws Exception {
         mockMvc.perform(get("/api/users/does-not-exist"))
                 .andExpect(status().isNotFound());
