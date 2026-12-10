@@ -1,0 +1,6 @@
+# Known findings that gitleaks should skip. Each line is a finding's fingerprint.
+#
+# The Postgres password committed in PR #1 (issue #3). It was removed from the
+# code in PR #12, but it stays in git history. The real fix is to change that
+# password, which makes this one harmless. Don't add new entries without a reason.
+6a7f937c724b5adf5c3368118e63457dee2204ba:userservice/src/main/resources/application.yml:spring-config-password:7
