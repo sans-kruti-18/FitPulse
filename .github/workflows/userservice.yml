@@ -3,10 +3,9 @@ name: userservice
 on:
   push:
     branches: [main]
+  # Runs on every pull request (no path filter): "build" is a required check on
+  # main, and a required check that never runs would block the merge.
   pull_request:
-    paths:
-      - "userservice/**"
-      - ".github/workflows/userservice.yml"
 
 permissions:
   contents: read
