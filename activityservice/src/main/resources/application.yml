@@ -1,11 +1,8 @@
-
 spring:
   application:
     name: activityservice
-
-  data:
-    mongodb:
-      uri: mongodb://localhost:27017/fitnessactivity
+  mongodb:
+    uri: mongodb://localhost:27017/fitnessactivity
 
 server:
   port: 8082
