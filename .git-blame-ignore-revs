@@ -1,5 +1,9 @@
 # Commits that only reformat code. GitHub's blame view skips them; locally run:
 #   git config blame.ignoreRevsFile .git-blame-ignore-revs
-
-# Format Java code with Spotless (palantir-java-format)
-81990ee52e95cc1ff89670d2a8fdabf4439da2e0
+#
+# Add a commit here only after it is on main, and only if it changes nothing
+# but formatting. A squash merge mixes formatting with real changes, so merge
+# formatting-only PRs with "Rebase and merge" and list the commit's id on main.
+#
+# (The Spotless reformat from PR #18 was squash-merged together with real
+# changes, so it can't be listed.)

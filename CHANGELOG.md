@@ -5,6 +5,12 @@ request is merged into `main` (see `.github/workflows/changelog.yml`). Edit an e
 if it needs more context; the workflow never rewrites existing entries.
 
 
+
+## 2026-12-15
+
+- **CI:** Make the PR coverage comment plain and accurate ([#21](https://github.com/sans-kruti-18/FitPulse/pull/21)) by @rachitsgh
+  - Touches `.git-blame-ignore-revs`, `.github/` (3 files)
+
 ## 2026-12-10
 
 - **Changed:** Add CodeQL, secret scanning, API docs, coverage gate and formatting check ([#18](https://github.com/sans-kruti-18/FitPulse/pull/18)) by @rachitsgh
