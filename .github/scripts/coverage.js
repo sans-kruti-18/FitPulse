@@ -1,7 +1,10 @@
 // Turns JaCoCo's jacoco.csv into a Markdown coverage summary for pull requests.
-// Used by .github/workflows/userservice.yml; the pure helpers are exported for tests.
+// Used by .github/workflows/ci.yml; the pure helpers are exported for tests.
 
-const MARKER = '<!-- coverage-report -->';
+// One comment per service: the marker names the folder.
+const marker = folder => `<!-- coverage-report:${folder} -->`;
+// Comments posted before there was one per service; treated as the user service's.
+const LEGACY_MARKER = '<!-- coverage-report -->';
 
 // Parses jacoco.csv rows into { pkg, cls, lines: [covered, total], branches: [covered, total] }.
 function parseCsv(csv) {
@@ -50,7 +53,7 @@ function unmeasuredFolders(files, folder) {
 function buildComment(rows, { service = 'User service', folder = 'userservice', changedFiles = [], minimum = 80, runUrl = '' } = {}) {
   const total = sum(rows);
   const ok = pct(total) >= minimum;
-  const out = [MARKER];
+  const out = [marker(folder)];
 
   if (ok) {
     out.push(`### ✅ ${service}: tests cover ${fmt(pct(total))} of the code`, '');
@@ -77,7 +80,7 @@ function buildComment(rows, { service = 'User service', folder = 'userservice', 
     out.push('', `> **Not measured:** this PR changes ${other.map(o => '`' + o + '/`').join(', ')}, which ${other.length === 1 ? "doesn't" : "don't"} have a coverage report yet. The number above says nothing about ${other.length === 1 ? 'it' : 'them'}.`);
   }
 
-  out.push('', `<sub>Counts the unit tests only (comment \`/e2e\` to run the end-to-end tests).${runUrl ? ` To see exactly which lines are tested, open [this run](${runUrl}) and download **coverage-report**.` : ''}</sub>`);
+  out.push('', `<sub>Counts the unit tests only (comment \`/e2e\` to run the end-to-end tests).${runUrl ? ` To see exactly which lines are tested, open [this run](${runUrl}) and download **coverage-report-${folder}**.` : ''}</sub>`);
   return out.join('\n');
 }
 
@@ -96,7 +99,9 @@ async function run({ github, context, core, csvPath, minimum, service, folder })
   if (!pr) return;
   try {
     const comments = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number: pr.number, per_page: 100 });
-    const mine = comments.find(c => c.user.type === 'Bot' && c.body.startsWith(MARKER));
+    const mine =
+      comments.find(c => c.user.type === 'Bot' && c.body.startsWith(marker(folder))) ||
+      (folder === 'userservice' && comments.find(c => c.user.type === 'Bot' && c.body.startsWith(LEGACY_MARKER + '\n')));
     if (mine) await github.rest.issues.updateComment({ ...context.repo, comment_id: mine.id, body });
     else await github.rest.issues.createComment({ ...context.repo, issue_number: pr.number, body });
   } catch (e) {
@@ -105,4 +110,4 @@ async function run({ github, context, core, csvPath, minimum, service, folder })
   }
 }
 
-module.exports = { run, parseCsv, buildComment, changedFilesCoverage, unmeasuredFolders, MARKER };
+module.exports = { run, parseCsv, buildComment, changedFilesCoverage, unmeasuredFolders, marker, LEGACY_MARKER };
