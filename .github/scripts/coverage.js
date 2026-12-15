@@ -19,51 +19,70 @@ function parseCsv(csv) {
   });
 }
 
-const sum = (rows, key) => rows.reduce((a, r) => [a[0] + r[key][0], a[1] + r[key][1]], [0, 0]);
+const sum = rows => rows.reduce((a, r) => [a[0] + r.lines[0], a[1] + r.lines[1]], [0, 0]);
 const pct = ([c, t]) => (t ? (100 * c) / t : 100);
-const fmt = p => `${p.toFixed(1)}%`;
+const fmt = p => `${Math.floor(p)}%`; // never round 79.6% up to "80%"
 
-// Maps "userservice/src/main/java/com/x/Foo.java" to the class rows JaCoCo reports for it.
-function rowsForFiles(rows, files) {
-  const wanted = new Set();
+// Changed source files of the measured service, each with its lines: [{ name, lines: [run, total] }].
+// JaCoCo reports per class; nested classes (Foo.Bar) belong to Foo.java.
+function changedFilesCoverage(rows, files, folder) {
+  const out = [];
   for (const f of files) {
-    const m = f.match(/src\/main\/java\/(.+)\/([^/]+)\.java$/);
-    if (m) wanted.add(`${m[1].replace(/\//g, '.')}|${m[2]}`);
+    const m = f.match(new RegExp(`^${folder}/src/main/java/(.+)/([^/]+)\\.java$`));
+    if (!m) continue;
+    const pkg = m[1].replace(/\//g, '.');
+    const mine = rows.filter(r => r.pkg === pkg && r.cls.split('.')[0] === m[2]);
+    if (mine.length) out.push({ name: `${m[2]}.java`, lines: sum(mine) });
   }
-  // Nested classes (Foo.Bar) belong to Foo.java.
-  return rows.filter(r => wanted.has(`${r.pkg}|${r.cls.split('.')[0]}`));
+  return out.sort((a, b) => pct(a.lines) - pct(b.lines));
 }
 
-function buildComment(rows, { changedFiles = [], minimum = 80, runUrl = '' } = {}) {
-  const lines = sum(rows, 'lines');
-  const branches = sum(rows, 'branches');
-  const ok = pct(lines) >= minimum;
-  const out = [
-    MARKER,
-    `### ${ok ? '✅' : '❌'} Code coverage: ${fmt(pct(lines))} of lines`,
-    '',
-    `| | Covered | Total | Coverage |`,
-    `|---|---:|---:|---:|`,
-    `| Lines | ${lines[0]} | ${lines[1]} | **${fmt(pct(lines))}** |`,
-    `| Branches | ${branches[0]} | ${branches[1]} | ${fmt(pct(branches))} |`,
-    '',
-    ok ? `Minimum for lines is ${minimum}%.` : `Below the ${minimum}% minimum for lines: the build fails until tests are added.`,
-  ];
-
-  const changed = rowsForFiles(rows, changedFiles);
-  if (changed.length) {
-    out.push('', '<details open><summary>Classes changed in this PR</summary>', '', '| Class | Lines | Coverage |', '|---|---:|---:|');
-    for (const r of [...changed].sort((a, b) => pct(a.lines) - pct(b.lines))) {
-      out.push(`| \`${r.cls}\` | ${r.lines[0]}/${r.lines[1]} | ${fmt(pct(r.lines))} |`);
-    }
-    out.push('', '</details>');
+// Other services (folders with Java code) that the PR changes but this report doesn't measure.
+function unmeasuredFolders(files, folder) {
+  const set = new Set();
+  for (const f of files) {
+    const m = f.match(/^([^/]+)\/src\/main\/java\//);
+    if (m && m[1] !== folder) set.add(m[1]);
   }
-  if (runUrl) out.push('', `Full HTML report: download the **coverage-report** artifact from [this run](${runUrl}).`);
+  return [...set].sort();
+}
+
+function buildComment(rows, { service = 'User service', folder = 'userservice', changedFiles = [], minimum = 80, runUrl = '' } = {}) {
+  const total = sum(rows);
+  const ok = pct(total) >= minimum;
+  const out = [MARKER];
+
+  if (ok) {
+    out.push(`### ✅ ${service}: tests cover ${fmt(pct(total))} of the code`, '');
+    out.push(`${total[0]} of ${total[1]} lines of code in \`${folder}/\` run when the tests run. The minimum is ${minimum}%, so this check passes.`);
+  } else {
+    out.push(`### ❌ ${service}: tests cover only ${fmt(pct(total))} of the code`, '');
+    out.push(`${total[0]} of ${total[1]} lines of code in \`${folder}/\` run when the tests run. The minimum is ${minimum}%, so **the build fails**. Add tests for the files marked ⚠️ below.`);
+  }
+
+  const changed = changedFilesCoverage(rows, changedFiles, folder);
+  out.push('');
+  if (changed.length) {
+    out.push('**Files changed in this PR**', '', '| File | Lines run by tests |', '|---|---|');
+    for (const f of changed) {
+      const mark = pct(f.lines) >= minimum ? '✅' : '⚠️';
+      out.push(`| \`${f.name}\` | ${mark} ${f.lines[0]} of ${f.lines[1]} (${fmt(pct(f.lines))}) |`);
+    }
+  } else {
+    out.push(`This PR doesn't change any ${service.toLowerCase()} code.`);
+  }
+
+  const other = unmeasuredFolders(changedFiles, folder);
+  if (other.length) {
+    out.push('', `> **Not measured:** this PR changes ${other.map(o => '`' + o + '/`').join(', ')}, which ${other.length === 1 ? "doesn't" : "don't"} have a coverage report yet. The number above says nothing about ${other.length === 1 ? 'it' : 'them'}.`);
+  }
+
+  out.push('', `<sub>Counts the unit tests only (comment \`/e2e\` to run the end-to-end tests).${runUrl ? ` To see exactly which lines are tested, open [this run](${runUrl}) and download **coverage-report**.` : ''}</sub>`);
   return out.join('\n');
 }
 
 // Entry point for actions/github-script: writes the job summary and creates or updates one PR comment.
-async function run({ github, context, core, csvPath, minimum }) {
+async function run({ github, context, core, csvPath, minimum, service, folder }) {
   const fs = require('fs');
   const rows = parseCsv(fs.readFileSync(csvPath, 'utf8'));
   const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
@@ -72,7 +91,7 @@ async function run({ github, context, core, csvPath, minimum }) {
   if (pr) {
     changedFiles = (await github.paginate(github.rest.pulls.listFiles, { ...context.repo, pull_number: pr.number, per_page: 100 })).map(f => f.filename);
   }
-  const body = buildComment(rows, { changedFiles, minimum, runUrl });
+  const body = buildComment(rows, { service, folder, changedFiles, minimum, runUrl });
   await core.summary.addRaw(body).write();
   if (!pr) return;
   try {
@@ -86,4 +105,4 @@ async function run({ github, context, core, csvPath, minimum }) {
   }
 }
 
-module.exports = { run, parseCsv, buildComment, rowsForFiles, MARKER };
+module.exports = { run, parseCsv, buildComment, changedFilesCoverage, unmeasuredFolders, MARKER };
