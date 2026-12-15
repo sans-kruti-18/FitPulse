@@ -8,6 +8,9 @@ if it needs more context; the workflow never rewrites existing entries.
 
 ## 2026-12-15
 
+- **Changed:** Ignore closing keywords inside code in changelog entries ([#20](https://github.com/sans-kruti-18/FitPulse/pull/20)) by @rachitsgh
+  - Closes #2: User passwords are stored in plain text
+  - Touches `.github/`, `CHANGELOG.md` (3 files)
 - **CI:** CI: build and test every service, not only userservice ([#22](https://github.com/sans-kruti-18/FitPulse/pull/22)) by @rachitsgh
   - Touches `.github/` (6 files)
 - **CI:** Make the PR coverage comment plain and accurate ([#21](https://github.com/sans-kruti-18/FitPulse/pull/21)) by @rachitsgh
