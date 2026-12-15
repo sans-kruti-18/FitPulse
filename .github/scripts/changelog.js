@@ -24,10 +24,15 @@ function entryType(branch, title) {
 }
 
 // Issue numbers the PR body closes with GitHub's keywords ("Closes #3", "fixes #12", ...).
+// Like GitHub, keywords inside code blocks, inline code and HTML comments don't count.
 function closedIssues(body) {
   const nums = new Set();
+  const prose = (body || '')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[^\n]*$|(?![\s\S]))/gm, ' ')
+    .replace(/(`+)[\s\S]*?\1/g, ' ');
   const re = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+#(\d+)\b/gi;
-  for (const m of (body || '').matchAll(re)) nums.add(Number(m[1]));
+  for (const m of prose.matchAll(re)) nums.add(Number(m[1]));
   return [...nums].sort((a, b) => a - b);
 }
 

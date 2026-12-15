@@ -9,6 +9,12 @@ test('closedIssues finds GitHub closing keywords only', () => {
   assert.deepStrictEqual(closedIssues(null), []);
 });
 
+test('closedIssues ignores keywords in code and comments', () => {
+  const body = 'Closes #5\n\n```markdown\n  - Closes #2: example\n```\n\nUse `Fixes #8` to link.\n<!-- fixes #9 -->\n~~~\nresolves #4\n~~~\nFixes #6';
+  assert.deepStrictEqual(closedIssues(body), [5, 6]);
+  assert.deepStrictEqual(closedIssues('Text\n```\nCloses #3 in an unclosed fence'), []);
+});
+
 test('entryType reads the branch prefix, then the title', () => {
   assert.strictEqual(entryType('fix/userservice-review-issues', 'x'), 'Fixed');
   assert.strictEqual(entryType('feature/login', 'x'), 'Added');
