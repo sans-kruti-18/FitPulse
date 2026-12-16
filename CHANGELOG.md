@@ -6,6 +6,12 @@ if it needs more context; the workflow never rewrites existing entries.
 
 
 
+
+## 2026-12-16
+
+- **Added:** Initialize Activity Service with MongoDB ([#19](https://github.com/sans-kruti-18/FitPulse/pull/19)) by @sans-kruti-18
+  - Touches `activityservice/`, `userservice/` (18 files)
+
 ## 2026-12-15
 
 - **Changed:** Ignore closing keywords inside code in changelog entries ([#20](https://github.com/sans-kruti-18/FitPulse/pull/20)) by @rachitsgh
