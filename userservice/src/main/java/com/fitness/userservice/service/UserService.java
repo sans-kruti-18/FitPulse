@@ -64,4 +64,8 @@ public class UserService {
         response.setUpdatedAt(user.getUpdatedAt());
         return response;
     }
+
+    public Boolean existsByUserId(String userId) {
+        return repository.existsById(userId);
+    }
 }
