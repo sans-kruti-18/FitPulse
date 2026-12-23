@@ -15,5 +15,5 @@ eureka:
 
   instance:
     hostname: localhost
-    instance-id: localhost:activity-service:8081
+    instance-id: localhost:activity-service:8082
     prefer-ip-address: false
